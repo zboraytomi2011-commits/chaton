@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChatON</title>
+<style>
+:root{color-scheme:light;--bg:#eef1f0;--surface:#fff;--text:#17262b;--muted:#6a7b80;--mine:#1f5560;--mine-text:#fff;--theirs:#fff;--line:#d9e0df;--accent:#1f5560;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f1a1d;--surface:#18272b;--text:#e6eeee;--muted:#8aa0a5;--mine:#3b8a99;--mine-text:#06161a;--theirs:#1d2f34;--line:#2a3d42;--accent:#3b8a99}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.4}
+.app{position:relative;height:100%;max-width:640px;margin:0 auto;display:flex;flex-direction:column;overflow:hidden}
+section{display:flex;flex-direction:column;flex:1;min-height:0}
+.hidden{display:none!important}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+header h1{flex:1;margin:0;font-size:20px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn{border:0;background:transparent;color:var(--accent);font:inherit;font-weight:700;padding:8px 10px;border-radius:10px;cursor:pointer}
+.btn.fill{background:var(--accent);color:var(--mine-text)}.btn:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible,li:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}#chats{flex:1;overflow-y:auto}
+.row{display:flex;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;background:var(--surface)}
+.av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--mine-text);display:grid;place-items:center;font-weight:700}
+.rt{flex:1;min-width:0}.rt b,.rt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rt span{font-size:14px;color:var(--muted)}
+.badge{background:var(--accent);color:var(--mine-text);border-radius:12px;font-size:12px;font-weight:700;padding:2px 8px}
+.empty,.pad{margin:auto;padding:24px;text-align:center;color:var(--muted);max-width:320px}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:6px}
+.msg{max-width:80%;padding:9px 13px;border-radius:18px;overflow-wrap:anywhere;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--mine);color:var(--mine-text);border-bottom-right-radius:5px}
+.msg.them{align-self:flex-start;background:var(--theirs);border:1px solid var(--line);border-bottom-left-radius:5px}
+.msg i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:2px}
+.time{display:block;font-size:11px;opacity:.65;margin-top:3px;text-align:right}
+form.send{display:flex;gap:8px;align-items:flex-end;padding:10px 12px;background:var(--surface);border-top:1px solid var(--line)}
+textarea,.in{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--text);font:inherit;padding:10px 14px;border-radius:20px;resize:none;max-height:120px}
+.in{width:100%;border-radius:12px;background:var(--surface);font-size:16px;padding:12px 14px}
+#sheet{position:absolute;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column}
+.body{padding:16px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;flex:1}
+.tabs{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--muted);font:inherit;font-weight:500;padding:9px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--mine-text);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--accent);color:var(--mine-text);border-radius:14px;padding:3px 10px;font-size:14px}
+#auth{justify-content:center;padding:24px;gap:16px;overflow-y:auto}#auth h1{margin:0;font-size:30px}#auth p{margin:0;color:var(--muted)}
+#authForm{display:flex;flex-direction:column;gap:12px}
+.err{color:#c0392b;font-size:14px;min-height:20px}
+#toast{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:9;background:var(--accent);color:var(--mine-text);padding:10px 14px;border-radius:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <div id="boot" class="pad">Betöltés…</div>
+
+  <section id="auth" class="hidden">
+    <div><h1>ChatON</h1><p>Lépj be, vagy hozz létre egy fiókot.</p></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tab-in" aria-selected="true">Belépés</button>
+      <button type="button" role="tab" id="tab-up" aria-selected="false">Regisztráció</button>
+    </div>
+    <form id="authForm" novalidate>
+      <input class="in hidden" id="name" placeholder="Név" autocomplete="name" maxlength="40">
+      <input class="in" id="email" type="email" placeholder="E-mail" autocomplete="email">
+      <input class="in" id="pass" type="password" placeholder="Jelszó (legalább 6 karakter)" autocomplete="current-password">
+      <div class="err" id="err" role="alert"></div>
+      <button class="btn fill" id="go" type="submit">Belépés</button>
+    </form>
+  </section>
+
+  <section id="list" class="hidden">
+    <header><h1>ChatON</h1>
+      <button class="btn" id="bell" type="button" aria-label="Hang be/ki">🔔</button>
+      <button class="btn" id="logout" type="button">Kilépés</button>
+      <button class="btn fill" id="new" type="button">Új</button></header>
+    <ul id="chats"></ul>
+  </section>
+
+  <section id="conv" class="hidden">
+    <header><button class="btn" id="back" type="button">‹ Vissza</button><h1 id="ctitle"></h1></header>
+    <div id="log" role="log" aria-live="polite"></div>
+    <form class="send" id="form">
+      <textarea id="input" rows="1" placeholder="Írj üzenetet" aria-label="Üzenet"></textarea>
+      <button class="btn fill" id="send" type="submit" disabled>Küldés</button>
+    </form>
+  </section>
+
+  <div id="sheet" class="hidden">
+    <header><button class="btn" id="close" type="button">Mégse</button><h1>Új csevegés</h1></header>
+    <div class="body">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" id="t-dm" aria-selected="true">Privát</button>
+        <button type="button" role="tab" id="t-gr" aria-selected="false">Csoport</button>
+      </div>
+      <input class="in hidden" id="gname" placeholder="Csoport neve" maxlength="40">
+      <div class="chips" id="chips"></div>
+      <input class="in" id="q" placeholder="Keress névre vagy pontos e-mail címre" autocomplete="off">
+      <ul id="hits"></ul>
+      <button class="btn fill hidden" id="mk" type="button" disabled>Csoport létrehozása</button>
+    </div>
+  </div>
+  <div id="toast" class="hidden" role="status"></div>
+</div>
+
+<script type="module">
+/* ====== 1) ITT ADD MEG A SAJÁT FIREBASE BEÁLLÍTÁSAIDAT (Firebase Console → Project settings → Web app) ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyCv73eNtNs8DWCinqSBC_Pt1fkUWNwjzPg",
+  authDomain: "chaton-f2aba.firebaseapp.com",
+  projectId: "chaton-f2aba",
+  appId: "1:408913080529:web:e12da066afd23f238d95f0"
+};
+/* ================================================================================================= */
+
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const $ = id => document.getElementById(id);
+if(firebaseConfig.apiKey === "IDE_JÖN"){ $("boot").textContent = "Előbb add meg a Firebase beállításaidat a fájl elején (firebaseConfig)."; throw new Error("no config"); }
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+
+let me = "", myName = "", names = {}, chats = {}, msgs = [], cur = null, mode = "dm", picked = [], seen = {};
+let unsubChats, unsubMsgs, soundOn = true, actx, authMode = "in";
+const SEEN = () => "chaton:seen:" + me;
+
+/* ---------- hang + értesítés ---------- */
+function beep(){
+  if(!soundOn) return;
+  try{
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = "sine"; o.frequency.setValueAtTime(880, t); o.frequency.setValueAtTime(1175, t + .12);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .3);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + .32);
+  }catch(e){}
+}
+function toast(text, chat){
+  const el = $("toast"); el.textContent = text; el.classList.remove("hidden");
+  el.onclick = () => { el.classList.add("hidden"); if(chat) open(chat); };
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hidden"), 4000);
+}
+function notify(id, l){
+  beep();
+  try{ navigator.vibrate && navigator.vibrate(120); }catch(e){}
+  const c = chats[id], who = names[l.from] || "Valaki", t = c.type === "group" ? c.name + " · " + who : who;
+  if(document.hidden){ try{ if(Notification.permission === "granted") new Notification(t, {body: l.text}); }catch(e){} }
+  else if(cur !== id) toast(t + ": " + l.text, id);
+}
+$("bell").onclick = async () => {
+  soundOn = !soundOn; $("bell").textContent = soundOn ? "🔔" : "🔕"; beep();
+  try{ if(soundOn && Notification.permission === "default") await Notification.requestPermission(); }catch(e){}
+};
+
+/* ---------- belépés / regisztráció ---------- */
+function setAuth(m){
+  authMode = m;
+  $("tab-in").setAttribute("aria-selected", m === "in"); $("tab-up").setAttribute("aria-selected", m === "up");
+  $("name").classList.toggle("hidden", m === "in");
+  $("go").textContent = m === "in" ? "Belépés" : "Fiók létrehozása";
+  $("pass").autocomplete = m === "in" ? "current-password" : "new-password"; $("err").textContent = "";
+}
+$("tab-in").onclick = () => setAuth("in"); $("tab-up").onclick = () => setAuth("up");
+const ERR = {
+  "auth/invalid-credential":"Hibás e-mail vagy jelszó.", "auth/wrong-password":"Hibás e-mail vagy jelszó.", "auth/user-not-found":"Hibás e-mail vagy jelszó.",
+  "auth/email-already-in-use":"Ezzel az e-mail címmel már van fiók. Lépj be.", "auth/weak-password":"A jelszó legalább 6 karakter legyen.",
+  "auth/invalid-email":"Adj meg érvényes e-mail címet.", "auth/too-many-requests":"Túl sok próba. Várj egy kicsit.", "auth/network-request-failed":"Nincs hálózat."
+};
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("email").value.trim(), pw = $("pass").value, name = $("name").value.trim();
+  if(authMode === "up" && !name) return $("err").textContent = "Add meg a neved.";
+  $("go").disabled = true;
+  try{
+    if(authMode === "up"){
+      const c = await createUserWithEmailAndPassword(auth, email, pw);
+      await updateProfile(c.user, {displayName: name});
+      await setDoc(doc(db, "users", c.user.uid), {name, nameLower: name.toLowerCase(), emailLower: email.toLowerCase(), ts: Date.now()});
+    } else await signInWithEmailAndPassword(auth, email, pw);
+  }catch(err){ $("err").textContent = ERR[err.code] || "Nem sikerült. Próbáld újra."; }
+  $("go").disabled = false;
+});
+$("logout").onclick = () => signOut(auth);
+
+onAuthStateChanged(auth, async u => {
+  $("boot").classList.add("hidden");
+  unsubChats && unsubChats(); unsubMsgs && unsubMsgs(); chats = {}; msgs = []; cur = null;
+  ["list","conv","sheet"].forEach(i => $(i).classList.add("hidden"));
+  if(!u){ me = ""; $("auth").classList.remove("hidden"); setAuth("in"); return; }
+  me = u.uid; myName = u.displayName || "Te"; names[me] = myName;
+  try{ seen = JSON.parse(localStorage.getItem(SEEN())) || {}; }catch(e){ seen = {}; }
+  $("auth").classList.add("hidden"); $("authForm").reset(); $("list").classList.remove("hidden");
+  let first = true;
+  unsubChats = onSnapshot(query(collection(db, "chats"), where("members", "array-contains", me)), s => {
+    const prev = chats; chats = {};
+    s.docs.forEach(d => chats[d.id] = d.data());
+    if(!first) s.docChanges().forEach(ch => {
+      const l = ch.doc.data().last, old = prev[ch.doc.id] && prev[ch.doc.id].last;
+      if(ch.type !== "removed" && l && l.from !== me && (!old || l.ts > old.ts)){ resolve([l.from]); notify(ch.doc.id, l); }
+    });
+    first = false;
+    Object.values(chats).forEach(c => resolve(c.members)); render();
+  }, () => toast("Nem sikerült betölteni a csevegéseket."));
+});
+
+/* ---------- segédek ---------- */
+async function resolve(ids){
+  const miss = ids.filter(i => i && !names[i]); if(!miss.length) return;
+  await Promise.all(miss.map(async i => { try{ const d = await getDoc(doc(db, "users", i)); names[i] = d.exists() ? d.data().name : "Ismeretlen"; }catch(e){ names[i] = "Ismeretlen"; } }));
+  render();
+}
+const title = c => c.type === "group" ? c.name : (names[c.members.find(x => x !== me)] || "…");
+const hm = ts => new Date(ts).toLocaleTimeString("hu-HU", {hour:"2-digit", minute:"2-digit"});
+const unread = id => { const l = chats[id].last; return l && l.from !== me && l.ts > (seen[id] || 0) ? 1 : 0; };
+
+/* ---------- megjelenítés ---------- */
+function render(){
+  const ul = $("chats"); ul.innerHTML = "";
+  const ids = Object.keys(chats).sort((a,b) => ((chats[b].last || chats[b]).ts) - ((chats[a].last || chats[a]).ts));
+  if(!ids.length){ const d = document.createElement("li"); d.className = "empty"; d.textContent = "Még nincs csevegésed. Az Új gombbal kereshetsz embereket, vagy csoportot hozhatsz létre."; ul.appendChild(d); }
+  ids.forEach(id => {
+    const c = chats[id], t = title(c);
+    const li = document.createElement("li"); li.className = "row"; li.tabIndex = 0;
+    const av = document.createElement("div"); av.className = "av"; av.textContent = (t[0] || "?").toUpperCase();
+    const rt = document.createElement("div"); rt.className = "rt";
+    const b = document.createElement("b"); b.textContent = t;
+    const s = document.createElement("span"); s.textContent = c.last ? c.last.text : (c.type === "group" ? "Csoport · " + c.members.length + " tag" : "Új beszélgetés");
+    rt.append(b, s); li.append(av, rt);
+    if(unread(id)){ const bd = document.createElement("div"); bd.className = "badge"; bd.textContent = "új"; li.appendChild(bd); }
+    li.onclick = () => open(id); li.onkeydown = e => { if(e.key === "Enter") open(id); };
+    ul.appendChild(li);
+  });
+  if(cur && chats[cur]) renderConv();
+}
+function renderConv(){
+  const c = chats[cur], log = $("log"); $("ctitle").textContent = title(c); log.innerHTML = "";
+  msgs.forEach(m => {
+    const el = document.createElement("div"), mine = m.from === me;
+    el.className = "msg " + (mine ? "me" : "them");
+    if(!mine && c.type === "group"){ const i = document.createElement("i"); i.textContent = names[m.from] || "…"; el.appendChild(i); }
+    el.appendChild(document.createTextNode(m.text));
+    const t = document.createElement("span"); t.className = "time"; t.textContent = hm(m.ts); el.appendChild(t);
+    log.appendChild(el);
+  });
+  log.scrollTop = log.scrollHeight;
+  seen[cur] = Date.now(); try{ localStorage.setItem(SEEN(), JSON.stringify(seen)); }catch(e){}
+}
+function open(id){
+  cur = id; msgs = [];
+  $("list").classList.add("hidden"); $("sheet").classList.add("hidden"); $("conv").classList.remove("hidden");
+  resolve(chats[id].members); renderConv();
+  unsubMsgs && unsubMsgs();
+  unsubMsgs = onSnapshot(query(collection(db, "chats", id, "messages"), orderBy("ts", "desc"), limit(200)), s => {
+    msgs = s.docs.map(d => d.data()).reverse(); if(cur === id) renderConv();
+  });
+}
+$("back").onclick = () => { unsubMsgs && unsubMsgs(); cur = null; msgs = []; $("conv").classList.add("hidden"); $("list").classList.remove("hidden"); render(); };
+
+/* ---------- küldés ---------- */
+const input = $("input");
+input.addEventListener("input", () => { $("send").disabled = !input.value.trim(); input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 120) + "px"; });
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const text = input.value.trim(); if(!text || !cur) return;
+  input.value = ""; input.style.height = "auto"; $("send").disabled = true;
+  const ts = Date.now(), b = writeBatch(db);
+  b.set(doc(collection(db, "chats", cur, "messages")), {from: me, text, ts});
+  b.update(doc(db, "chats", cur), {last: {from: me, text, ts}});
+  try{ await b.commit(); }catch(err){ toast("Nem sikerült elküldeni. Próbáld újra."); input.value = text; }
+});
+
+/* ---------- új csevegés: keresés a regisztrált felhasználók között ---------- */
+function setMode(m){
+  mode = m; picked = [];
+  $("t-dm").setAttribute("aria-selected", m === "dm"); $("t-gr").setAttribute("aria-selected", m === "gr");
+  $("gname").classList.toggle("hidden", m === "dm"); $("mk").classList.toggle("hidden", m === "dm");
+  drawChips(); $("hits").innerHTML = ""; $("q").value = "";
+}
+function drawChips(){
+  const c = $("chips"); c.innerHTML = "";
+  picked.forEach(id => { const s = document.createElement("span"); s.className = "chip"; s.textContent = names[id]; c.appendChild(s); });
+  $("mk").disabled = !(picked.length && $("gname").value.trim());
+}
+$("new").onclick = () => { setMode("dm"); $("sheet").classList.remove("hidden"); $("q").focus(); };
+$("close").onclick = () => $("sheet").classList.add("hidden");
+$("t-dm").onclick = () => setMode("dm"); $("t-gr").onclick = () => setMode("gr");
+$("gname").oninput = drawChips;
+let qt; $("q").oninput = () => { clearTimeout(qt); qt = setTimeout(search, 300); };
+async function search(){
+  const ul = $("hits"), q = $("q").value.trim().toLowerCase(); ul.innerHTML = "";
+  if(!q) return;
+  const col = collection(db, "users");
+  const qq = q.includes("@") ? query(col, where("emailLower", "==", q), limit(10))
+                             : query(col, where("nameLower", ">=", q), where("nameLower", "<=", q + "\uf8ff"), limit(10));
+  let hits = [];
+  try{ hits = (await getDocs(qq)).docs.filter(d => d.id !== me); }catch(e){ toast("A keresés nem sikerült."); return; }
+  if(!hits.length){ const d = document.createElement("li"); d.className = "empty"; d.textContent = "Nincs találat. Ő még nem regisztrált?"; ul.appendChild(d); return; }
+  hits.forEach(h => {
+    const n = names[h.id] = h.data().name;
+    const li = document.createElement("li"); li.className = "row"; li.tabIndex = 0;
+    const av = document.createElement("div"); av.className = "av"; av.textContent = (n[0] || "?").toUpperCase();
+    const rt = document.createElement("div"); rt.className = "rt"; const b = document.createElement("b"); b.textContent = n; rt.appendChild(b);
+    li.append(av, rt); li.onclick = () => pick(h.id); ul.appendChild(li);
+  });
+}
+async function pick(id){
+  if(mode === "dm"){
+    const cid = "dm_" + [me, id].sort().join("_");
+    try{
+      if(!(await getDoc(doc(db, "chats", cid))).exists()){
+        const c = {type: "dm", members: [me, id], ts: Date.now()};
+        await setDoc(doc(db, "chats", cid), c); chats[cid] = c;
+      } else if(!chats[cid]) return toast("Betöltés… próbáld újra egy pillanat múlva.");
+      open(cid);
+    }catch(e){ toast("Nem sikerült létrehozni."); }
+  } else if(!picked.includes(id)){ picked.push(id); drawChips(); }
+}
+$("mk").onclick = async () => {
+  const name = $("gname").value.trim(), c = {type: "group", name, members: [me, ...picked], ts: Date.now(), by: me};
+  try{ const ref = doc(collection(db, "chats")); await setDoc(ref, c); chats[ref.id] = c; open(ref.id); }
+  catch(e){ toast("Nem sikerült létrehozni."); }
+};
+</script>
+</body>
+</html>
