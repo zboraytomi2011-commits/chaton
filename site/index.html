@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ChatON – gyors, privát csevegés</title>
+<meta name="description" content="A ChatON egy egyszerű csevegőapp: privát üzenetek, csoportok és hangjelzés. iPhone-ra, Androidra és böngészőbe.">
+<style>
+:root{color-scheme:light;--bg:#f4f7f6;--surface:#fff;--text:#13252a;--muted:#5c7176;--accent:#1f5560;--accent-text:#fff;--line:#d9e3e2;--soft:#e4efee;--bubble:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1719;--surface:#142428;--text:#e6eeee;--muted:#8aa3a8;--accent:#4aa3b5;--accent-text:#04161a;--line:#264047;--soft:#1a3036;--bubble:#1d3339}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.02em;text-decoration:none}
+.logo b{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:12px;padding:13px 20px;font-weight:700;text-decoration:none;border:2px solid var(--accent);color:var(--accent);background:transparent;font-size:16px}
+.btn.fill{background:var(--accent);color:var(--accent-text)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 0 64px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.05;letter-spacing:-.03em;margin:0 0 18px}
+h1 span{color:var(--accent)}
+.lead{font-size:19px;color:var(--muted);max-width:520px;margin:0 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.small{font-size:14px;color:var(--muted);margin-top:14px;max-width:520px}
+.phone{justify-self:center;width:270px;border-radius:38px;background:var(--surface);border:8px solid var(--text);padding:14px 12px;box-shadow:0 24px 60px rgba(0,0,0,.18)}
+.phone .top{font-weight:700;padding:6px 8px 12px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.b{max-width:82%;padding:9px 13px;border-radius:18px;margin:7px 0;font-size:15px}
+.b.them{background:var(--bubble);border:1px solid var(--line);border-bottom-left-radius:5px}
+.b.me{background:var(--accent);color:var(--accent-text);margin-left:auto;border-bottom-right-radius:5px}
+.b i{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:2px}
+section{padding:56px 0}
+h2{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px}
+.card h3{margin:0 0 6px;font-size:18px}.card p{margin:0;color:var(--muted)}
+.ico{width:42px;height:42px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px;margin-bottom:14px}
+.dl{background:var(--soft);border-radius:28px;padding:40px 28px}
+.dl .grid{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.dl .card{display:flex;flex-direction:column;gap:12px}
+.dl ol{margin:0;padding-left:20px;color:var(--muted);font-size:15px}
+.dl .btn{justify-content:center}
+details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted);margin:10px 0 0}
+footer{padding:32px 0 48px;color:var(--muted);font-size:14px;text-align:center}
+@media (max-width:760px){.hero{grid-template-columns:1fr;padding-top:24px}.phone{order:-1;width:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="logo" href="#">Chat<b>ON</b></a>
+    <a class="btn" href="app/">Megnyitás böngészőben</a>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>Csevegj gyorsan, <span>privátban</span> vagy csoportban.</h1>
+      <p class="lead">A ChatON egy egyszerű csevegőapp: keress rá a barátaidra, írj nekik privátban, hozz létre csoportot, és kapj hangjelzést az új üzenetekről. Telefonon és böngészőben is.</p>
+      <div class="cta">
+        <a class="btn fill" href="https://github.com/zboraytomi2011-commits/chaton/releases/latest/download/ChatON.ipa">iPhone (.ipa)</a>
+        <a class="btn fill" href="https://github.com/zboraytomi2011-commits/chaton/releases/latest/download/ChatON.apk">Android (.apk)</a>
+        <a class="btn" href="app/">Weben kipróbálom</a>
+      </div>
+      <p class="small">Ingyenes regisztráció e-mail címmel. Ugyanazzal a fiókkal beléphetsz a telefonon és a böngészőben is.</p>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="top">Kirándulás csapat</div>
+      <div class="b them"><i>Anna</i>Szombaton indulunk?</div>
+      <div class="b me">Igen! 8-kor a megállónál.</div>
+      <div class="b them"><i>Bence</i>Hozok szendvicset 🥪</div>
+      <div class="b me">Szuper, én a teát.</div>
+    </div>
+  </header>
+
+  <section>
+    <h2>Minden, ami egy jó csevegéshez kell</h2>
+    <div class="grid">
+      <div class="card"><div class="ico">🔎</div><h3>Keresés</h3><p>Név vagy e-mail alapján megtalálod a regisztrált ismerőseidet, és már írhatsz is nekik.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Privát üzenetek</h3><p>A beszélgetéseket csak a résztvevők látják. Mások nem olvashatják el őket.</p></div>
+      <div class="card"><div class="ico">👥</div><h3>Csoportok</h3><p>Hozz létre csoportot, nevezd el, és add hozzá, kit szeretnél. Mindenki látja, ki írt.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Hang és jelzés</h3><p>Új üzenetnél hangjelzést és rezgést kapsz, a nem olvasottakat pedig jelölés mutatja.</p></div>
+    </div>
+  </section>
+
+  <section id="letoltes">
+    <div class="dl">
+      <h2>Telepítés</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>iPhone</h3>
+          <a class="btn fill" href="https://github.com/zboraytomi2011-commits/chaton/releases/latest/download/ChatON.ipa">ChatON.ipa letöltése</a>
+          <ol>
+            <li>Töltsd le a fájlt a számítógépedre.</li>
+            <li>Telepítsd a <a href="https://sideloadly.io" rel="noopener">Sideloadly</a> programot.</li>
+            <li>Kösd össze USB-vel az iPhone-t, húzd be az .ipa fájlt, és add meg az Apple ID-det.</li>
+            <li>Beállítások → Általános → VPN és eszközkezelés → Megbízom.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Android</h3>
+          <a class="btn fill" href="https://github.com/zboraytomi2011-commits/chaton/releases/latest/download/ChatON.apk">ChatON.apk letöltése</a>
+          <ol>
+            <li>Töltsd le a fájlt a telefonodra.</li>
+            <li>Koppints rá, és engedélyezd az ismeretlen forrásból való telepítést.</li>
+            <li>Koppints a Telepítés gombra.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3>Böngésző</h3>
+          <a class="btn fill" href="app/">Megnyitás weben</a>
+          <ol>
+            <li>Nyisd meg a gombbal, és regisztrálj.</li>
+            <li>iPhone-on: Megosztás → Kezdőképernyőhöz adás, így alkalmazásként is használhatod.</li>
+          </ol>
+        </div>
+      </div>
+      <details><summary>Miért kell az iPhone-hoz külön program?</summary>
+        <p>A ChatON nincs az App Store-ban, ezért az Apple szabályai szerint a Sideloadly írja alá a te Apple ID-ddel. Ingyenes Apple ID-vel az app 7 napig működik, utána ugyanígy újra kell telepíteni. A böngészős változatnak nincs ilyen korlátja.</p></details>
+      <details><summary>Biztonságos ez a fájl?</summary>
+        <p>Az app nyílt, a letöltés a projekt GitHub oldaláról történik. Csak olyan fájlt telepíts, amit innen töltöttél le.</p></details>
+    </div>
+  </section>
+
+  <footer>ChatON © 2026</footer>
+</div>
+</body>
+</html>
