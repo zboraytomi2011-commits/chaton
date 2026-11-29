@@ -2,7 +2,7 @@ name: Deploy website
 on:
   push:
     branches: [main]
-    paths: ['www/**']
+    paths: ['www/**', 'site/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -16,9 +16,13 @@ jobs:
       url: ${{ steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Assemble site
+        run: |
+          mkdir -p site/app
+          cp www/index.html site/app/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: www
+          path: site
       - id: d
         uses: actions/deploy-pages@v4
