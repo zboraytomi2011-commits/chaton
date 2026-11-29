@@ -97,6 +97,14 @@ textarea,.in{flex:1;border:1px solid var(--line);background:var(--bg);color:var(
   <div id="toast" class="hidden" role="status"></div>
 </div>
 
+<script>
+(function(){
+  function show(t){var b=document.getElementById("boot");if(b&&!b.classList.contains("hidden"))b.textContent=t;}
+  window.addEventListener("error",function(e){show("Hiba: "+(e.message||"ismeretlen"));});
+  window.addEventListener("unhandledrejection",function(e){show("Hiba: "+((e.reason&&e.reason.message)||e.reason));});
+  setTimeout(function(){show("Nem sikerült betölteni. Ellenőrizd az internetkapcsolatot, és indítsd újra az appot.");},10000);
+})();
+</script>
 <script type="module">
 /* ====== 1) ITT ADD MEG A SAJÁT FIREBASE BEÁLLÍTÁSAIDAT (Firebase Console → Project settings → Web app) ====== */
 const firebaseConfig = {
@@ -108,12 +116,14 @@ const firebaseConfig = {
 /* ================================================================================================= */
 
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,doc,setDoc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {initializeAuth,indexedDBLocalPersistence,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,updateProfile} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,collection,doc,setDoc,getDoc,getDocs,query,where,orderBy,limit,onSnapshot,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
 if(firebaseConfig.apiKey === "IDE_JÖN"){ $("boot").textContent = "Előbb add meg a Firebase beállításaidat a fájl elején (firebaseConfig)."; throw new Error("no config"); }
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = initializeAuth(app, {persistence: indexedDBLocalPersistence});
+const db = initializeFirestore(app, {experimentalForceLongPolling: true});
 
 let me = "", myName = "", names = {}, chats = {}, msgs = [], cur = null, mode = "dm", picked = [], seen = {};
 let unsubChats, unsubMsgs, soundOn = true, actx, authMode = "in";
