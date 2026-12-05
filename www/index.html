@@ -176,6 +176,12 @@ $("bell").onclick = async () => {
   try{ if(soundOn && Notification.permission === "default") await Notification.requestPermission(); }catch(e){}
 };
 
+/* ---------- e-mail titkosított (hash) tárolása ---------- */
+async function sha(t){
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
+}
+
 /* ---------- belépés / regisztráció ---------- */
 function setAuth(m){
   authMode = m;
@@ -199,7 +205,7 @@ $("authForm").addEventListener("submit", async e => {
     if(authMode === "up"){
       const c = await createUserWithEmailAndPassword(auth, email, pw);
       await updateProfile(c.user, {displayName: name});
-      await setDoc(doc(db, "users", c.user.uid), {name, nameLower: name.toLowerCase(), emailLower: email.toLowerCase(), ts: Date.now()});
+      await setDoc(doc(db, "users", c.user.uid), {name, nameLower: name.toLowerCase(), emailHash: await sha(email.toLowerCase()), ts: Date.now()});
     } else await signInWithEmailAndPassword(auth, email, pw);
   }catch(err){ $("err").textContent = ERR[err.code] || "Nem sikerült. Próbáld újra."; }
   $("go").disabled = false;
@@ -212,6 +218,7 @@ onAuthStateChanged(auth, async u => {
   ["list","conv","sheet"].forEach(i => $(i).classList.add("hidden"));
   if(!u){ me = ""; $("auth").classList.remove("hidden"); setAuth("in"); return; }
   me = u.uid; myName = u.displayName || "Te"; names[me] = myName;
+  sha((u.email || "").toLowerCase()).then(h => setDoc(doc(db, "users", u.uid), {emailHash: h, emailLower: deleteField()}, {merge: true})).catch(() => {});
   try{ seen = JSON.parse(localStorage.getItem(SEEN())) || {}; }catch(e){ seen = {}; }
   $("auth").classList.add("hidden"); $("authForm").reset(); $("list").classList.remove("hidden");
   let first = true;
@@ -389,7 +396,7 @@ async function search(){
   const ul = $("hits"), q = $("q").value.trim().toLowerCase(); ul.innerHTML = "";
   if(!q) return;
   const col = collection(db, "users");
-  const qq = q.includes("@") ? query(col, where("emailLower", "==", q), limit(10))
+  const qq = q.includes("@") ? query(col, where("emailHash", "==", await sha(q)), limit(10))
                              : query(col, where("nameLower", ">=", q), where("nameLower", "<=", q + "\uf8ff"), limit(10));
   let hits = [];
   try{ hits = (await getDocs(qq)).docs.filter(d => d.id !== me); }catch(e){ toast("A keresés nem sikerült."); return; }
